@@ -12,5 +12,6 @@
         "statusBar.noFolderBackground": "#97008d",
         "statusBar.noFolderForeground": "#FBFBEA"
     },
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "git.ignoreLimitWarning": true
 }
