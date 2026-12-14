@@ -1,0 +1,13 @@
+import { Stack } from 'expo-router';
+
+export default function RootLayout() {
+  return (
+    <Stack screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: '#000000' }, 
+      }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="chat" />
+    </Stack>
+  );
+}
