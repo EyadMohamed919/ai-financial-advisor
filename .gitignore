@@ -38,7 +38,7 @@ __pycache__/
 *.pyc
 
 .venv/
-
+.env
 
 # ==========================================
 # Frontend (Expo / React Native)
@@ -83,5 +83,3 @@ yarn-error.*
 # generated native folders
 /frontend/ios
 /frontend/android
-
-.env

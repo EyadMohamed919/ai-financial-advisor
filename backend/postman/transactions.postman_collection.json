@@ -1,0 +1,219 @@
+{
+  "info": {
+    "name": "AI Financial Advisor - Transactions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "backend",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "userId",
+      "value": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "draft",
+      "value": "null"
+    },
+    {
+      "key": "transaction",
+      "value": "null"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Process - full (EN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/process",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Spent 120 on lunch at KFC yesterday\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('ready', () => pm.expect(b.readyForConfirmation).to.eql(true));",
+              "pm.collectionVariables.set('transaction', JSON.stringify(b.processingResult.transaction));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Process - Arabic",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/process",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"اشتريت هدوم ب ٨٠٠ جنيه امبارح\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('amount 800', () => pm.expect(pm.response.json().processingResult.transaction.amount).to.eql(800));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Process - missing amount (Franco)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/process",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"dafa3t el kahraba\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('incomplete', () => pm.expect(b.processingResult.status).to.eql('INCOMPLETE'));",
+              "pm.collectionVariables.set('draft', JSON.stringify(b.processingResult.transaction));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Process - follow-up with draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/process",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"300\",\n  \"draft\": {{draft}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('valid', () => pm.expect(pm.response.json().processingResult.status).to.eql('VALID'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Confirm and save (uses request 1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/confirm",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"transaction\": {{transaction}},\n  \"confirmed\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. User transactions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/user/{{userId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Empty message -> 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backend}}/api/transactions/process",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"  \"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
