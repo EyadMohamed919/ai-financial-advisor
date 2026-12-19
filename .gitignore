@@ -83,3 +83,5 @@ yarn-error.*
 # generated native folders
 /frontend/ios
 /frontend/android
+
+.env
